@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baltimore City transit scenario — emissions figures</title>
+<style>
+  .viz-root{
+    color-scheme: light;
+    --surface-1:#fcfcfb; --page:#f9f9f7;
+    --text-primary:#0b0b0b; --text-secondary:#52514e; --muted:#898781;
+    --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,0.10);
+    --up:#e34948;      /* increase  */
+    --down:#2a78d6;    /* decrease  */
+    --bench:#898781;   /* benchmark */
+  }
+  @media (prefers-color-scheme: dark){
+    :root:where(:not([data-theme="light"])) .viz-root{
+      color-scheme: dark;
+      --surface-1:#1a1a19; --page:#0d0d0d;
+      --text-primary:#ffffff; --text-secondary:#c3c2b7; --muted:#898781;
+      --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,0.10);
+      --up:#e66767; --down:#3987e5; --bench:#898781;
+    }
+  }
+  :root[data-theme="dark"] .viz-root{
+    color-scheme: dark;
+    --surface-1:#1a1a19; --page:#0d0d0d;
+    --text-primary:#ffffff; --text-secondary:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,0.10);
+    --up:#e66767; --down:#3987e5; --bench:#898781;
+  }
+  html,body{margin:0;padding:0}
+  body{background:var(--page,#f9f9f7)}
+  .viz-root{
+    font-family: system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:var(--page); color:var(--text-primary);
+    padding:28px 20px 40px; max-width:860px; margin:0 auto;
+  }
+  .fig{background:var(--surface-1); border:1px solid var(--border); border-radius:10px;
+       padding:20px 20px 14px; margin-bottom:26px}
+  .fig h2{font-size:15px; margin:0 0 2px; font-weight:650; letter-spacing:-0.01em}
+  .fig .sub{font-size:12.5px; color:var(--text-secondary); margin:0 0 14px; line-height:1.45}
+  .fig figcaption{font-size:11.5px; color:var(--muted); margin-top:8px; line-height:1.5}
+  svg{display:block; width:100%; height:auto; overflow:visible}
+  .lab{font-size:12px; fill:var(--text-secondary)}
+  .val{font-size:12px; font-weight:650; fill:var(--text-primary); font-variant-numeric:tabular-nums}
+  .tick{font-size:10.5px; fill:var(--muted); font-variant-numeric:tabular-nums}
+  .note{font-size:11px; fill:var(--muted)}
+  .legend{display:flex; gap:18px; align-items:center; font-size:12px;
+          color:var(--text-secondary); margin:0 0 10px}
+  .swatch{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px}
+  details{margin-top:10px}
+  summary{font-size:11.5px; color:var(--muted); cursor:pointer}
+  table{border-collapse:collapse; font-size:11.5px; margin-top:8px; width:100%}
+  th,td{text-align:left; padding:4px 10px 4px 0; border-bottom:1px solid var(--grid);
+        color:var(--text-secondary)}
+  td.num{text-align:right; font-variant-numeric:tabular-nums; color:var(--text-primary)}
+  #tt{position:fixed; pointer-events:none; opacity:0; transition:opacity .09s;
+      background:var(--surface-1); border:1px solid var(--border); border-radius:7px;
+      padding:7px 10px; font-size:12px; color:var(--text-primary);
+      box-shadow:0 4px 14px rgba(0,0,0,.14); z-index:9}
+  .hit{fill:transparent; cursor:default}
+</style>
+</head>
+<body>
+<div class="viz-root">
+
+<!-- ══ FIGURE 1 ══ -->
+<figure class="fig" style="margin:0 0 26px">
+  <h2>Only brake and tire wear fall</h2>
+  <p class="sub">Change in emissions from a 20% increase in Baltimore City bus service, per July 2025 weekday.
+     Every combustion-related pollutant rises; the two that decline are the non-exhaust ones that track total miles.</p>
+
+  <div class="legend">
+    <span><span class="swatch" style="background:var(--up)"></span>Emissions increase</span>
+    <span><span class="swatch" style="background:var(--down)"></span>Emissions decrease</span>
+  </div>
+
+  <svg viewBox="0 0 760 318" role="img" aria-label="Percentage change in emissions by pollutant">
+    <g id="f1grid"></g>
+    <line id="f1zero" y1="30" y2="292" stroke="var(--axis)" stroke-width="1.5"/>
+    <g id="f1bars"></g>
+    <g id="f1ticks"></g>
+  </svg>
+
+  <figcaption>Source: MOVES5.0.1 county-scale runs <code>moves_out_baseline_v3_2025</code> vs
+    <code>moves_out_scenario_2025</code>, Baltimore City (FIPS 24510). Values from
+    <code>sql/02_emissions_by_pollutant_process.sql</code>.</figcaption>
+
+  <details><summary>Table view</summary>
+    <table><thead><tr><th>Pollutant</th><th class="num">Change</th><th class="num">grams/weekday</th></tr></thead>
+    <tbody id="f1tbl"></tbody></table>
+  </details>
+</figure>
+
+<!-- ══ FIGURE 2 ══ -->
+<figure class="fig" style="margin:0">
+  <h2>The mode shift falls short of break-even</h2>
+  <p class="sub">A transit bus emits 1,710&nbsp;g CO<tspan>₂</tspan>e per mile; the light-duty vehicles it displaces average 404&nbsp;g.
+     So each added bus mile must remove 4.23 car miles simply to break even. Published elasticities deliver 2.67.</p>
+
+  <svg viewBox="0 0 760 168" role="img" aria-label="Car miles displaced per bus mile added: required versus delivered">
+    <g id="f2grid"></g>
+    <g id="f2bars"></g>
+    <g id="f2ticks"></g>
+  </svg>
+
+  <figcaption>Chain: +20% service × 0.60 service elasticity ÷ 1.30 boardings per linked trip × 0.375 share
+    representing a real car trip removed × 6.5&nbsp;mi average auto trip. Trip length is a placeholder and is
+    not sourced.</figcaption>
+
+  <details><summary>Table view</summary>
+    <table><thead><tr><th></th><th class="num">Car miles per bus mile</th></tr></thead>
+    <tbody>
+      <tr><td>Required to break even</td><td class="num">4.23</td></tr>
+      <tr><td>Delivered by the mode shift</td><td class="num">2.67</td></tr>
+      <tr><td>Shortfall</td><td class="num">−1.56</td></tr>
+    </tbody></table>
+  </details>
+</figure>
+
+<div id="tt" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+const mk=(t,a={})=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+const tt=document.getElementById("tt");
+function hover(el,html){
+  el.addEventListener("pointermove",e=>{tt.innerHTML=html;tt.style.opacity=1;
+    tt.style.left=Math.min(e.clientX+14,innerWidth-190)+"px";tt.style.top=(e.clientY+16)+"px";});
+  el.addEventListener("pointerleave",()=>tt.style.opacity=0);
+}
+
+/* ---------- FIGURE 1 ---------- */
+const F1=[
+ ["Methane (CH₄)",              2.764,  10158],
+ ["Total gaseous hydrocarbons", 1.118,  10562],
+ ["Nitrous oxide (N₂O)",        0.350,    540],
+ ["Oxides of nitrogen (NOx)",   0.184,   6778],
+ ["CO₂ equivalent",             0.050,2491917],
+ ["Carbon monoxide",            0.005,   2128],
+ ["PM₂.₅ brake wear",          -0.006,   -3.7],
+ ["PM₂.₅ tire wear",           -0.028,   -4.4]
+];
+const X0=252,X1=706,LO=-0.18,HI=2.9;
+const xs=v=>X0+(v-LO)/(HI-LO)*(X1-X0);
+const ROW=32, TOP=42;
+
+const g1=document.getElementById("f1grid"), b1=document.getElementById("f1bars"),
+      t1=document.getElementById("f1ticks");
+[0,0.5,1,1.5,2,2.5].forEach(v=>{
+  if(v!==0) g1.appendChild(mk("line",{x1:xs(v),x2:xs(v),y1:30,y2:292,stroke:"var(--grid)","stroke-width":1}));
+  const tk=mk("text",{x:xs(v),y:308,"class":"tick","text-anchor":"middle"});
+  tk.textContent=(v===0?"0":"+"+v.toFixed(1))+"%"; t1.appendChild(tk);
+});
+document.getElementById("f1zero").setAttribute("x1",xs(0));
+document.getElementById("f1zero").setAttribute("x2",xs(0));
+
+F1.forEach(([name,pct,grams],i)=>{
+  const y=TOP+i*ROW, h=18, up=pct>=0, col=up?"var(--up)":"var(--down)";
+  const x=up?xs(0):xs(pct), w=Math.max(Math.abs(xs(pct)-xs(0)),1.4);
+  const lab=mk("text",{x:X0-14,y:y+h/2+4,"class":"lab","text-anchor":"end"});
+  lab.textContent=name; b1.appendChild(lab);
+  b1.appendChild(mk("rect",{x:x,y:y,width:w,height:h,rx:Math.min(4,w/2),fill:col}));
+  const vx=up?xs(pct)+9:xs(0)+9;
+  const val=mk("text",{x:vx,y:y+h/2+4,"class":"val"});
+  val.textContent=(up?"+":"")+pct.toFixed(3)+"%"; b1.appendChild(val);
+  const hit=mk("rect",{x:X0-2,y:y-6,width:X1-X0+4,height:h+12,"class":"hit"});
+  hit.appendChild(mk("title")).textContent=name;
+  hover(hit,`<b>${name}</b><br>${(up?"+":"")}${pct.toFixed(3)}%<br>${grams.toLocaleString()} g/weekday`);
+  b1.appendChild(hit);
+  const tr=document.createElement("tr");
+  tr.innerHTML=`<td>${name}</td><td class="num">${up?"+":""}${pct.toFixed(3)}%</td><td class="num">${grams.toLocaleString()}</td>`;
+  document.getElementById("f1tbl").appendChild(tr);
+});
+const nt=mk("text",{x:X0-14,y:TOP+8*ROW+14,"class":"note","text-anchor":"end"});
+nt.textContent="negative = emissions fall"; b1.appendChild(nt);
+
+/* ---------- FIGURE 2 ---------- */
+const P0=252,P1=706, xs2=v=>P0+v/5*(P1-P0);
+const g2=document.getElementById("f2grid"), b2=document.getElementById("f2bars"),
+      t2=document.getElementById("f2ticks");
+[0,1,2,3,4,5].forEach(v=>{
+  g2.appendChild(mk("line",{x1:xs2(v),x2:xs2(v),y1:28,y2:126,
+     stroke:v===0?"var(--axis)":"var(--grid)","stroke-width":v===0?1.5:1}));
+  const tk=mk("text",{x:xs2(v),y:144,"class":"tick","text-anchor":"middle"});
+  tk.textContent=v.toFixed(0)+"×"; t2.appendChild(tk);
+});
+[["Required to break even",4.23,"var(--bench)"],
+ ["Delivered by the mode shift",2.67,"var(--up)"]].forEach(([name,v,col],i)=>{
+  const y=40+i*44,h=22;
+  const lab=mk("text",{x:P0-14,y:y+h/2+4,"class":"lab","text-anchor":"end"});
+  lab.textContent=name; b2.appendChild(lab);
+  b2.appendChild(mk("rect",{x:xs2(0),y:y,width:xs2(v)-xs2(0),height:h,rx:4,fill:col}));
+  const val=mk("text",{x:xs2(v)+10,y:y+h/2+4,"class":"val"}); val.textContent=v.toFixed(2)+"×";
+  b2.appendChild(val);
+  const hit=mk("rect",{x:P0-2,y:y-6,width:P1-P0+4,height:h+12,"class":"hit"});
+  hover(hit,`<b>${name}</b><br>${v.toFixed(2)} car miles per bus mile`);
+  b2.appendChild(hit);
+});
+b2.appendChild(mk("line",{x1:xs2(4.23),x2:xs2(4.23),y1:34,y2:126,
+  stroke:"var(--bench)","stroke-width":1.5,"stroke-dasharray":"4 4"}));
+const sf=mk("text",{x:xs2(0)+6,y:120,"class":"note"});
+sf.textContent="shortfall 1.56× — emissions rise"; b2.appendChild(sf);
+</script>
+</body>
+</html>

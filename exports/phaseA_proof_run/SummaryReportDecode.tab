@@ -1,0 +1,11 @@
+Category Field	Value	Description
+roadTypeID	1	Off-Network
+roadTypeID	2	Rural Restricted Access
+roadTypeID	3	Rural Unrestricted Access
+roadTypeID	4	Urban Restricted Access
+roadTypeID	5	Urban Unrestricted Access
+fuelTypeID	1	Gasoline
+fuelTypeID	2	Diesel Fuel
+fuelTypeID	5	Ethanol (E-85)
+fuelTypeID	9	Electricity
+countyID	24510	Baltimore city

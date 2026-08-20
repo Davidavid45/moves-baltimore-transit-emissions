@@ -1,0 +1,29 @@
+# NEVER commit — contains MOVES' database credentials
+MOVESConfiguration.txt
+**/MOVESConfiguration.txt
+*.ini
+.env
+credentials*
+
+# MOVES output dumps are large and regenerable
+# keep the small Phase A summary reports - they are evidence, not bulk output
+# exports: keep the small verified CSVs (they are the evidence); drop bulk dumps
+exports/**/*.gz
+exports/**/*.sql
+data/raw/*
+!data/raw/.gitkeep
+*.sql.gz
+*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+*Zone.Identifier
+**/*Zone.Identifier

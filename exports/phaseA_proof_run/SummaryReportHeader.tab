@@ -1,0 +1,18 @@
+Run	Header Item	Header Item Value
+0	Report Description	Summary Report
+0	Report Date/Time	2026-8-16 0:46:4
+0	MOVES Output Database	moves_out_test_2023
+0	Emission Process	All
+1	WARNING	Run does not have both dayIDs selected.
+1	WARNING	Therefore, the aggregated inventory may be incomplete.
+1	WARNING	Run does not have all months selected.
+1	WARNING	Therefore, the aggregated inventory may be incomplete.
+1	MOVES Version	MOVES5.0.1
+1	Run Date/Time	2026-08-16 00:26:34.0
+1	Run Specification	C:\MOVES_Project\runspecs\baltimore_default_proof_2023.mrs
+1	Run Spec File Date/Time	2026-08-16 00:26:28.0
+1	Run Spec Description	Default Scale proof run. Baltimore City MD (24510), July 2023 weekday, all hours. Passenger cars, all fuels. Running exhaust CO2e chain + NOx. Purpose: verify MOVES5.0.1 install and run flow. NOT SIP-grade — uses default allocation factors.
+1	Mass Units	g
+1	Energy Units	J
+1	Distance Units	mi
+1	Time Units	hour
