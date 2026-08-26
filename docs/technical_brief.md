@@ -2,8 +2,8 @@
 
 A county-scale EPA MOVES5 analysis
 
-Oluwasegun (David) Adegoke. Self-directed portfolio project, August 2026.
-Model: MOVES5.0.1, county scale, inventory mode. Draft.
+Oluwasegun (David) Adegoke.  August 2026.
+Model: MOVES5.0.1, county scale, inventory mode.
 
 ## Question
 
