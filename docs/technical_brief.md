@@ -168,13 +168,6 @@ about exposure or health outcomes.
 The first three of these bias against the finding, so its direction is more robust than its
 magnitude.
 
-## Note on tooling
-
-The MOVES Summary Report tool was found to inflate reported activity by a factor of 22 when
-multiple pollutant-process combinations are present. It was caught by cross-checking model
-output against MDOT SHA's published VMT, and resolved by querying the output database directly.
-Every figure in this brief traces to a SQL query in the repository rather than to the GUI
-reporter. An earlier baseline taken from that tool was discarded.
 
 ---
 
