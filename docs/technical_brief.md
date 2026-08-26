@@ -79,15 +79,57 @@ unburned methane slip is characteristic of CNG engines. It is small in absolute 
 it works as a diagnostic signature: the pattern of which pollutants move, and by how much,
 identifies what changed in the fleet without being told.
 
+## The battery-electric variant
+
+Delivering the same 20% service increase on battery-electric buses reverses the result. The
+intervention was expressed by shifting 16.667 percentage points of transit bus AVFT from
+combustion fuels to battery-electric, that being the share of scenario bus miles the added
+service represents; the model confirmed total transit bus miles unchanged to within 0.007 of a
+mile and the electricity share up by exactly 16.6667 points.
+
+MOVES returns **-1,358.7 tonnes CO2e per year**. Every combustion pollutant reverses: NOx from
++0.184% to -0.048%, methane from +2.764% to -0.129%. Brake wear falls about six times further
+than in the scenario, which is regenerative braking.
+
+That number should not be quoted on its own. MOVES reports battery-electric vehicles at zero for
+every pollutant because it is a tailpipe model and its boundary ends at the vehicle. This is
+correct behaviour, not a defect, but a reader who does not know it will read -1,358.7 as a claim
+about the atmosphere.
+
+MOVES does report Total Energy Consumption, which makes the missing term calculable rather than
+merely acknowledged. The BEV fleet draws 10,237 kWh per July weekday, an implied 2.197 kWh per
+mile. That figure is worth pausing on: published consumption for battery-electric transit buses
+runs about 2.0 to 2.5 kWh per mile, and MOVES was never given it. It falls out of a fleet
+described to the model only as a set of AVFT fractions.
+
+At eGRID2023's annual CO2 equivalent output rate for the RFC East subregion, 599.170 lb/MWh or
+271.8 g/kWh, that electricity carries **+731.5 tonnes CO2e per year**.
+
+| Term | t CO2e/yr | Source |
+|---|---|---|
+| Tailpipe saving | -1,358.7 | MOVES |
+| Grid electricity | +731.5 | eGRID2023, RFCE |
+| **Net** | **-627.2** | |
+
+The grid erases 54% of the saving the model reports. The intervention still reduces emissions,
+and against the current-fleet scenario it is worth -1,407 tonnes per year, but the MOVES figure
+alone overstates the benefit by a factor of 2.2.
+
+Both limits on the grid term push the same way. eGRID's rate is measured at the generator, so it
+excludes transmission and distribution losses of roughly 5% and the entire upstream fuel cycle; a
+full fuel-cycle model returns a higher number for the same kilowatt-hour. Against that, the grid
+decarbonises over the service life of the buses, which a single-year calculation does not
+capture. The defensible statement is that the answer depends on the boundary and on the year, and
+that both belong next to the number.
+
 ## Scope of the claim
 
 This analysis does not say that bus service is bad for Baltimore. Emissions are one outcome
 among many, and nothing here speaks to access, equity, congestion or safety.
 
 It is a result about which buses. The break-even ratio is a property of the vehicles, not of
-transit. Delivering the same service increase with battery-electric buses removes the tailpipe
-cost and reverses the result. The emissions case for expanding bus service in Baltimore
-therefore depends on electrifying the buses that get added.
+transit. The emissions case for expanding bus service in Baltimore depends on electrifying the
+buses that get added, and, as the variant above shows, on where the electricity comes from.
 
 It is also a case for measuring rather than assuming. The intuition that more transit means
 fewer emissions is reasonable, and at these parameter values it is wrong, because the per-mile

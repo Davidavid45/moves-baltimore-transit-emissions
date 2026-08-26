@@ -120,6 +120,45 @@
   </details>
 </figure>
 
+
+<!-- ══ FIGURE 3 ══ -->
+<figure class="fig" style="margin:24px 0 0">
+  <h2>MOVES stops at the tailpipe</h2>
+  <p class="sub">Delivering the same 20% service increase with battery-electric buses. MOVES reports them at zero
+     because it is a tailpipe model, so it returns a 1,359&nbsp;t saving. Adding the electricity that charges them,
+     at the published grid intensity for Baltimore's region, removes 54% of that.</p>
+
+  <div class="legend">
+    <span><span class="swatch" style="background:var(--up)"></span>Emissions increase</span>
+    <span><span class="swatch" style="background:var(--down)"></span>Emissions decrease</span>
+    <span><span class="swatch" style="background:repeating-linear-gradient(45deg,var(--up) 0 3px,transparent 3px 6px);opacity:.75"></span>Outside MOVES&rsquo; boundary</span>
+  </div>
+
+  <svg viewBox="0 0 760 250" role="img" aria-label="Annual CO2 equivalent change by scenario: current fleet plus 780 tonnes, battery-electric tailpipe minus 1359 tonnes, grid electricity plus 731 tonnes, net minus 627 tonnes">
+    <defs>
+      <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="6" height="6" fill="var(--up)" opacity="0.32"/>
+        <line x1="0" y1="0" x2="0" y2="6" stroke="var(--up)" stroke-width="3"/>
+      </pattern>
+    </defs>
+    <g id="f3grid"></g>
+    <line id="f3zero" y1="26" y2="212" stroke="var(--axis)" stroke-width="1.5"/>
+    <g id="f3bars"></g>
+    <g id="f3ticks"></g>
+  </svg>
+
+  <figcaption>Tailpipe figures from MOVES5.0.1 county-scale runs, annualised from a July weekday by 313. Grid term
+    from eGRID2023, RFC East subregion, 599.170&nbsp;lb CO<tspan>₂</tspan>e/MWh = 271.8&nbsp;g/kWh, applied to MOVES'
+    own Total Energy Consumption output for transit buses on electricity. The eGRID rate is measured at the
+    generator: it excludes transmission and distribution losses and the upstream fuel cycle, so the grid term is a
+    lower bound.</figcaption>
+
+  <details><summary>Table view</summary>
+    <table><thead><tr><th></th><th class="num">t CO₂e/yr</th><th class="num">Source</th></tr></thead>
+    <tbody id="f3tbl"></tbody></table>
+  </details>
+</figure>
+
 <div id="tt" role="status" aria-live="polite"></div>
 </div>
 
@@ -204,6 +243,48 @@ b2.appendChild(mk("line",{x1:xs2(4.23),x2:xs2(4.23),y1:34,y2:126,
   stroke:"var(--bench)","stroke-width":1.5,"stroke-dasharray":"4 4"}));
 const sf=mk("text",{x:xs2(0)+6,y:120,"class":"note"});
 sf.textContent="shortfall 1.56× — emissions rise"; b2.appendChild(sf);
+
+/* ---------- FIGURE 3 ---------- */
+const F3=[
+ ["Current fleet (diesel, CNG)",  779.97, false, "MOVES"],
+ ["Battery-electric, tailpipe", -1358.70, false, "MOVES"],
+ ["Grid electricity (eGRID)",     731.49, true,  "eGRID2023, RFCE"],
+ ["Net, battery-electric",       -627.21, false, "MOVES + eGRID"]
+];
+const Q0=252,Q1=706,QLO=-1900,QHI=900;
+const xs3=v=>Q0+(v-QLO)/(QHI-QLO)*(Q1-Q0);
+const g3=document.getElementById("f3grid"), b3=document.getElementById("f3bars"),
+      t3=document.getElementById("f3ticks");
+[-1500,-1000,-500,0,500].forEach(v=>{
+  if(v!==0) g3.appendChild(mk("line",{x1:xs3(v),x2:xs3(v),y1:26,y2:212,stroke:"var(--grid)","stroke-width":1}));
+  const tk=mk("text",{x:xs3(v),y:228,"class":"tick","text-anchor":"middle"});
+  tk.textContent=v===0?"0":(v>0?"+":"−")+Math.abs(v).toLocaleString(); t3.appendChild(tk);
+});
+document.getElementById("f3zero").setAttribute("x1",xs3(0));
+document.getElementById("f3zero").setAttribute("x2",xs3(0));
+
+F3.forEach(([name,v,outside,src],i)=>{
+  const y=38+i*44, h=22, up=v>=0;
+  const fill = outside ? "url(#hatch)" : (up?"var(--up)":"var(--down)");
+  const x=up?xs3(0):xs3(v), w=Math.max(Math.abs(xs3(v)-xs3(0)),1.4);
+  const lab=mk("text",{x:Q0-14,y:y+h/2+4,"class":"lab","text-anchor":"end"});
+  lab.textContent=name; b3.appendChild(lab);
+  b3.appendChild(mk("rect",{x:x,y:y,width:w,height:h,rx:4,fill:fill}));
+  const val=mk("text",{x:up?xs3(v)+10:xs3(v)-10,y:y+h/2+4,"class":"val",
+                       "text-anchor":up?"start":"end"});
+  val.textContent=(up?"+":"−")+Math.abs(v).toLocaleString(undefined,{maximumFractionDigits:0});
+  b3.appendChild(val);
+  const hit=mk("rect",{x:Q0-2,y:y-6,width:Q1-Q0+4,height:h+12,"class":"hit"});
+  hit.appendChild(mk("title")).textContent=name;
+  hover(hit,`<b>${name}</b><br>${(up?"+":"−")}${Math.abs(v).toLocaleString(undefined,{maximumFractionDigits:1})} t CO₂e/yr<br><span style="opacity:.7">${src}</span>`);
+  b3.appendChild(hit);
+  const tr=document.createElement("tr");
+  tr.innerHTML=`<td>${name}</td><td class="num">${up?"+":"−"}${Math.abs(v).toLocaleString(undefined,{maximumFractionDigits:1})}</td><td class="num">${src}</td>`;
+  document.getElementById("f3tbl").appendChild(tr);
+});
+const n3=mk("text",{x:Q0-14,y:38+4*44+12,"class":"note","text-anchor":"end"});
+n3.textContent="negative = emissions fall"; b3.appendChild(n3);
+
 </script>
 </body>
 </html>

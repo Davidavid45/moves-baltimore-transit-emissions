@@ -198,7 +198,22 @@ gasoline passenger cars on urban unrestricted roads, 2.527e14 J over 49,394,552 
 - The Summary Report tool does not expose Population as a data item, regardless of which
   processes are in the run.
 
-## 9. Refinement priorities
+## 9. The battery-electric variant
+
+A third run asks what changes if the added service is delivered by battery-electric buses. It
+uses the same construction discipline: one file differs from the scenario input database, in that
+case `fuel_avft.txt`, shifting 16.667 percentage points of transit bus vehicle-miles from
+combustion to battery-electric. Derivation, verification and results are in `bev_variant.md`.
+
+The reason it belongs in a methodology note rather than only in the results is that it is where
+the model's boundary becomes visible. MOVES reports battery-electric vehicles at zero for every
+pollutant because it stops at the vehicle. It does report Total Energy Consumption, so the
+electricity is quantifiable, and applying a published grid emission rate to it recovers a term
+the model cannot produce and removes 54% of the saving the model reports. Which figure is correct
+depends entirely on the question being asked, and the boundary belongs next to the number
+whenever the number is quoted.
+
+## 10. Refinement priorities
 
 1. Average auto trip length, currently a placeholder and a direct multiplier on the result.
    Candidates are NHTS and the Baltimore Metropolitan Council regional model.

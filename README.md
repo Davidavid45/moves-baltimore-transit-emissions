@@ -3,8 +3,8 @@
 A county-scale EPA MOVES5 inventory for Baltimore City, and a scenario testing what a 20%
 increase in bus service does to on-road emissions.
 
-Self-directed portfolio project. The technical brief is a draft and the battery-electric bus
-variant has not been run yet. Not produced for or reviewed by any agency.
+Self-directed portfolio project. The technical brief is a draft. Not produced for or reviewed by
+any agency.
 
 ## Finding
 
@@ -21,8 +21,15 @@ Combustion-related pollutants all rise, at rates spanning two orders of magnitud
 
 The break-even ratio is a property of the vehicles rather than of transit service, so this is
 a result about diesel and CNG buses more than about bus service. Delivering the same increase
-with battery-electric buses removes the tailpipe cost and reverses the sign. That variant is
-the next run.
+with battery-electric buses reverses the sign: MOVES returns -1,359 tonnes CO2e per year.
+
+That second number is where the more interesting result is. MOVES reports battery-electric
+vehicles at zero for every pollutant, because it is a tailpipe model and its boundary ends at
+the vehicle. It does report Total Energy Consumption, so the electricity is calculable: 10,237
+kWh per weekday, which at eGRID2023's rate for Baltimore's grid subregion is **+731 tonnes CO2e
+per year**. The saving is really **-627 t/yr**, and the grid erases 54% of what the model
+reports. Quoting the MOVES figure alone would overstate the benefit by a factor of 2.2, and
+nothing inside MOVES would reveal it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figures/emissions_change_by_pollutant_dark.png">
@@ -34,6 +41,11 @@ the next run.
   <img alt="Car miles displaced per bus mile added: 4.23 required to break even, 2.67 delivered by the mode shift." src="figures/break_even_ratio.png">
 </picture>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="figures/bev_grid_boundary_dark.png">
+  <img alt="Annual CO2 equivalent change by scenario: current fleet +780 tonnes, battery-electric tailpipe -1,359 tonnes, grid electricity +731 tonnes, net -627 tonnes." src="figures/bev_grid_boundary.png">
+</picture>
+
 Interactive versions with tooltips and table views are in `figures/scenario_figures.html`.
 
 ## Model configuration
@@ -43,6 +55,7 @@ Interactive versions with tooltips and table views are in `figures/scenario_figu
 | Model | MOVES5.0.1, county scale, inventory mode |
 | Geography | Baltimore city, MD, FIPS 24510 (the independent city, not Baltimore County 24005) |
 | Period | July 2025, weekday, hours 1 to 24 |
+| Runs | Baseline, +20% bus service, and +20% bus service on battery-electric buses |
 | Vehicles | All 13 source types, all valid fuel combinations |
 | Processes | Running exhaust, start exhaust, brake wear, tire wear, plus evaporative processes pulled in as VOC prerequisites |
 | Output | Hour / county, by process, road type, source use type and fuel type |
@@ -82,12 +95,17 @@ Annual VMT changes applied:
 
 The other ten source types are byte-identical between the two input files.
 
+The battery-electric variant changes one further file and nothing else: `fuel_avft.txt`, shifting
+16.667 percentage points of transit bus vehicle-miles from combustion fuels to battery-electric,
+which is the share of scenario bus miles that the added service represents. Derivation and
+verification are in `docs/bev_variant.md`.
+
 ## Repository
 
 ```
-docs/        technical brief and methodology
+docs/        technical brief, methodology, battery-electric variant
 notes/       defaults log: every input, its source, and its likely bias
-sql/         extraction and verification queries
+sql/         extraction and verification queries, numbered in the order they are run
 runspecs/    MOVES .mrs run specifications
 cdm_inputs/  county database input files and importer XML
 exports/     verified query results as CSV
@@ -106,6 +124,12 @@ data/        public source data, git-ignored and re-fetchable from Sources below
 5. For the scenario, copy the input database, swap in
    `cdm_inputs/scenario_2025/SourceTypeYearVMT_scenario_2025.txt`, and run
    `runspecs/baltimore_county_scenario_v1_2025.mrs`.
+6. For the battery-electric variant, copy the scenario database with
+   `sql/05_copy_scenario_db.sql`, verify with `sql/06_verify_db_copy.sql`, empty the `avft`
+   table, import `cdm_inputs/scenario_bev_2025/fuel_avft_bev_2025.txt` through the County Data
+   Manager, and verify with `sql/07_verify_avft_import.sql`. Re-run
+   `runspecs/baltimore_county_scenario_v1_2025.mrs` with only the input and output database
+   names changed. Compare all three runs with `sql/04_bev_comparison.sql`.
 
 `MOVESConfiguration.txt` holds the MOVES database credentials and is git-ignored. The queries
 here expect a separate read-only database user.
@@ -161,6 +185,10 @@ Annualisation is approximate. The 780 t/yr figure scales a single July weekday.
 MOVES produces an emissions inventory, not ambient concentrations. Nothing here supports claims
 about exposure or health outcomes.
 
+The grid term is a lower bound. eGRID's rate is measured at the generator, so it excludes
+transmission and distribution losses of around 5% and the whole upstream fuel cycle. It is also a
+single-year figure, and the grid decarbonises over the service life of the buses.
+
 The first three of these bias against the finding, so its direction is more robust than its
 magnitude.
 
@@ -171,5 +199,6 @@ magnitude.
 - [MDOT MVA vehicle registrations by county](https://opendata.maryland.gov/Transportation/MVA-Vehicle-Registrations-by-County-as-of-Each-Mon/db8v-9ewn)
 - FTA National Transit Database: [MTA Maryland, 30034](https://www.transit.dot.gov/sites/fta.dot.gov/files/transit_agency_profile_doc/2024/30034.pdf) and [City of Baltimore, 30201](https://www.transit.dot.gov/sites/fta.dot.gov/files/transit_agency_profile_doc/2024/30201.pdf)
 - [FHWA Highway Statistics 2024](https://www.fhwa.dot.gov/policyinformation/statistics/2024/)
+- [EPA eGRID2023 summary tables](https://www.epa.gov/system/files/documents/2025-06/summary_tables_rev2.pdf), RFC East subregion CO2 equivalent output emission rate
 - Litman, *Transit Elasticities*, Victoria Transport Policy Institute, after Pratt (1999) and Fearnley & Bekken (2005)
 - [MDE mobile source documentation for the Baltimore ozone nonattainment area](https://mde.maryland.gov/programs/air/AirQualityPlanning/Documents/Baltimore%20Ozone%20NAA%2070ppm/Appendix%20E%20-%20Mobile%20Documentation.pdf), used as a reference implementation
